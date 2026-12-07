@@ -1,7 +1,8 @@
-# VM / ISO / grosses archives
+# Machines virtuelles et installateurs
 *.vdi
 *.vmdk
 *.vhd
+*.vhdx
 *.ova
 *.ovf
 *.iso
@@ -9,8 +10,11 @@
 *.vbox-prev
 *.zip
 *.7z
+*.tar.gz
+*.exe
+*.msi
 
-# Secrets / identifiants / dumps
+# Identifiants, secrets, clés et certificats
 .env
 .env.*
 *.key
@@ -22,38 +26,26 @@
 *credentials*
 *.dmp
 *.hiv
+*.cer
+*.crt
 
-# Exports bruts et preuves sensibles
-reconnaissance/raw/
-preuves/raw/
+# Journaux et collecte sensible
+*.evtx
+*.etl
 *.pcap
 *.pcapng
+*.csv
+*.json
+*.html
+*.log
+results/
+reconnaissance/raw/
+preuves/raw/
 
-# État local
+# Temporaires
 *.tmp
 *.bak
 __pycache__/
+.venv/
 .DS_Store
 Thumbs.db
-
-# Artefacts de collecte et journaux de sécurité
-*.evtx
-*.etl
-*.cer
-*.crt
-*.json
-*.html
-results/
-*.csv
-*.log
-
-# Artefacts de collecte et journaux de sécurité
-*.evtx
-*.etl
-*.cer
-*.crt
-*.json
-*.html
-results/
-*.csv
-*.log
