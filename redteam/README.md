@@ -1,5 +1,11 @@
-# Phase Red Team — J3
+# Tests autorisés et traçabilité
 
-Dossier réservé aux scénarios d'attaque autorisés, aux hypothèses et à la traçabilité. Aucun scénario offensif n'est déclaré comme exécuté à ce stade.
+Cette partie présente les vérifications effectuées dans le domaine fictif `meridian.test`. Elle ne décrit pas une compromission effective.
 
-Chaque scénario doit contenir : prérequis, objectif, périmètre, MITRE ATT&CK, commandes et versions, horodatage, impacts, traces, détection et réversibilité.
+Les travaux documentés portent sur les tests de droits SMB, une modification volontaire de l'appartenance au groupe `GG_Finance` et la collecte de leurs traces.
+
+- [Journal des opérations](journal/journal-actions.md)
+- [Résultats et limites](../docs/resultats.md)
+- [Procédure technique](../docs/procedure/PROCEDURE.md)
+
+Aucun mouvement latéral, vol d'identifiants ou exfiltration n'est présenté comme réalisé.

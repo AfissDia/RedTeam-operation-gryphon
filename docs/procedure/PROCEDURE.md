@@ -1,10 +1,12 @@
 # Opération Gryphon - Procédure complète de reproduction
 
-**Projet 6 - Mastère Cybersécurité, La Plateforme_**  
-**Périmètre : laboratoire local fictif Meridian Bank, domaine `meridian.test`**  
+**Projet 6 - Mastère Cybersécurité, La Plateforme_**
+**Périmètre : laboratoire local fictif Meridian Bank, domaine `meridian.test`**
 **Version documentaire : 12 novembre 2026**
 
 > Objectif : reconstruire en une journée de travail le laboratoire, les tests autorisés et la chaîne de collecte/analyse, **si** les ISO, exécutables, VM et ressources ont été préparés au préalable. Il ne s'agit pas d'une promesse pour une installation à partir de zéro sur n'importe quel PC.
+
+**Statut du document :** procédure de reproduction basée sur le laboratoire réalisé. Les commandes de certaines sections sont des instructions pour rejouer l'expérience ; leur présence ne signifie pas que chaque étape a été exécutée à l'identique. Pour les résultats effectivement observés, voir [`../resultats.md`](../resultats.md).
 
 ## 0. Lecture rapide - parcours en une journée
 

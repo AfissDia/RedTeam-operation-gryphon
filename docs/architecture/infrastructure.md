@@ -1,14 +1,15 @@
-# Infrastructure technique — Meridian Bank
+# Infrastructure technique - Meridian Bank
 
 ## Topologie
 
 ```mermaid
 flowchart TB
-    H[Windows hôte — PowerShell] -->|SSH 127.0.0.1:2223 — NAT| DC[P6-DC01 — Windows Server 2025 Core]
-    DC -->|Ethernet 2 — 192.168.60.10/24| LAB[Réseau interne P6-LAB]
-    DC --- AD[AD DS / DNS — meridian.test]
-    DC --- SMB[SMB — Commun / Finance / Direction]
-    LAB -.-> C[Client Windows facultatif — non déployé]
+    H[Windows hôte - PowerShell] -->|SSH 127.0.0.1:2223 - NAT| DC[P6-DC01 - Windows Server 2025 Core]
+    DC -->|Ethernet 2 - 192.168.60.10/24| LAB[Réseau interne P6-LAB]
+    DC --- AD[AD DS / DNS - meridian.test]
+    DC --- SMB[SMB - Commun / Finance / Direction]
+    LAB --- U[Ubuntu p5_client-01 - 192.168.60.20]
+    U -->|DNS / Kerberos / LDAPS / SMB| DC
 ```
 
 ## Interfaces et services
