@@ -1,52 +1,80 @@
+﻿# OpÃ©ration Gryphon - Active Directory & investigation Windows
 
-# Opération Gryphon - Active Directory, contrôle d'accès et investigation
+**Projet 6 - MastÃ¨re CybersÃ©curitÃ©, La Plateforme_**
+**Environnement :** laboratoire fictif *Meridian Bank* - domaine `meridian.test`
+**PÃ©riode de rÃ©alisation :** novembre 2026
 
-**Projet 6 - Mastère Cybersécurité, La Plateforme_**  
-**Client fictif :** Meridian Bank - laboratoire local `meridian.test`  
-**État au 12 novembre 2026 :** expérimentation principale achevée, limites documentées, rapport et procédure mis à jour.
+## PrÃ©sentation
 
-## Résumé du projet
+Le projet consiste Ã  construire un petit environnement Active Directory, tester les droits d'accÃ¨s, puis analyser les traces laissÃ©es sur le contrÃ´leur de domaine. Le laboratoire combine une approche Red Team encadrÃ©e (reconnaissance et simulations d'accÃ¨s) et une approche Blue Team (journalisation, rÃ¨gles et investigation).
 
-Déploiement d'un domaine Active Directory sous Windows Server 2025 Server Core et simulation autorisée de contrôles d'accès. Cartographie AD avec BloodHound.py CE, audit Windows/Sysmon et analyse de journaux avec Chainsaw, Sigma et Hayabusa.
+L'objectif n'est pas d'affirmer une compromission qui n'a pas eu lieu, mais de montrer ce qu'on a rÃ©ellement configurÃ©, testÃ© et observÃ©.
 
-## Résultats principaux
+## Architecture
 
-| Axe | Résultat vérifié |
-|---|---|
-| Infrastructure | `P6-DC01`, forêt et domaine `meridian.test`, DNS AD |
-| Organisation | 6 OU métier, 5 comptes fictifs, 4 groupes métier |
-| Partages | Commun, Finance, Direction ; test d'accès Finance refusé hors groupe |
-| GPO | `GPO_Meridian_Securite` liée à OU IT, verrouillage après 600 s configuré |
-| BloodHound.py CE | 9 utilisateurs, 59 groupes, 3 GPO, 7 OU, 19 conteneurs, 1 ordinateur |
-| Cartographie | HTML interactif Python/NetworkX/PyVis produit à partir de 7 JSON |
-| Sysmon | Version 15.22, événements 1/11/22 validés, EVTX exporté |
-| Chainsaw | 94 processus ID 1 ; Security : 9 × 4728, 1 × 4729, 0 × 5145 |
-| Hayabusa | CSV Security 1 248 lignes ; 27 détections 4728, 1 détection 4729, 0 détection 5145 |
+```mermaid
+flowchart LR
+    A[Ubuntu - p5_client-01<br/>192.168.60.20] -->|DNS / Kerberos / LDAPS / SMB| B[Windows Server 2025 Core<br/>P6-DC01 - 192.168.60.10]
+    B --> C[(Active Directory<br/>meridian.test)]
+    B --> D[Partages SMB<br/>Commun / Finance / Direction]
+    B --> E[Security + Sysmon<br/>journaux EVTX]
+    A --> F[BloodHound.py CE<br/>collecte AD]
+    F --> G[Cartographie HTML<br/>NetworkX / PyVis]
+    E --> H[Chainsaw + Hayabusa<br/>analyse hors ligne]
+```
 
-Les lignes Hayabusa ne sont pas nécessairement des événements uniques. Les actions de groupe ont été réalisées volontairement par un administrateur du lab : **aucune compromission du domaine n'est démontrée**.
+Les deux machines sont isolÃ©es dans le rÃ©seau VirtualBox `P6-LAB`. L'interface Ubuntu de collecte est ajoutÃ©e au rÃ©seau de laboratoire sans remplacer la configuration du Projet 5.
 
-## Lire / reproduire
+## RÃ©sultats obtenus
 
-- [Guide de reproduction](docs/procedure/PROCEDURE.md) - commandes, scripts, définitions, tests, dépannage, parcours d'une journée.
-- [Rapport final](docs/rapport/Rapport_final_Operation_Gryphon.docx) - analyse, résultats, limites, recommandations.
-- [Script AD](lab/scripts/01-bootstrap-ad.ps1) et [partages](lab/scripts/02-partages.ps1) - exemples de lab à relire avant usage.
-- [Configuration Sysmon](detection/config/sysmon-gryphon.xml) - journalisation ciblée.
-- [Cartographie HTML](lab/scripts/graph_meridian.py) - générateur local, sans moteur officiel CE.
-- [Règles Sigma](detection/sigma/) et [résumé Hayabusa](detection/scripts/summarize_hayabusa.py).
-- [Architecture](docs/architecture/infrastructure.md) et [cadrage](docs/cadrage/note-cadrage.md).
+| Partie | RÃ©sultat observÃ© |
+| --- | --- |
+| Active Directory | Domaine et DNS sur Windows Server 2025 Core ; OU, comptes et groupes mÃ©tier |
+| AccÃ¨s aux fichiers | Partages `Commun`, `Finance` et `Direction` ; contrÃ´le d'accÃ¨s testÃ© |
+| GPO | `GPO_Meridian_Securite` crÃ©Ã©e et liÃ©e Ã  l'OU IT ; configuration vÃ©rifiÃ©e cÃ´tÃ© AD |
+| Cartographie | BloodHound.py CE : 9 utilisateurs, 59 groupes, 3 GPO, 7 OU, 19 conteneurs et 1 ordinateur |
+| Sysmon | Version 15.22 ; Ã©vÃ©nements 1, 11 et 22 vÃ©rifiÃ©s |
+| Chainsaw | 94 crÃ©ations de processus (ID 1) ; 9 Ã©vÃ©nements 4728, 1 Ã©vÃ©nement 4729, 0 Ã©vÃ©nement 5145 dans l'export analysÃ© |
+| Hayabusa | 1 248 lignes dans la chronologie Security, dont 27 rÃ©sultats sur 4728 et 1 sur 4729 |
 
-## Périmètre et limites
+Ces chiffres proviennent de la session documentÃ©e. Une ligne Hayabusa reprÃ©sente une **correspondance de rÃ¨gle**, pas nÃ©cessairement un Ã©vÃ©nement unique ni une attaque.
 
-- Une seule machine Windows Server DC et une VM Ubuntu ; pas de client Windows membre distinct.
-- Pas de chemin BloodHound CE officiel validé (stockage/mémoire insuffisants pour l'interface).
-- Pas de mouvement latéral ni d'exfiltration effectivement démontrés ; ne pas confondre administration volontaire et exploitation.
-- Un ID 5145 a été observé initialement dans le journal Windows, mais n'a pas été retrouvé dans l'EVTX exporté lors de l'analyse finale.
-- Configuration GPO vérifiée au niveau AD ; application sur un poste Windows non testée.
+## Cartographie Active Directory
 
-## Sécurité documentaire
+![Cartographie des objets AD de Meridian Bank](captures/cartographie-ad.png)
 
-Dépôt **privé**. Ne pas committer les EVTX bruts, archives BloodHound, graphe réel, certificats, mots de passe, identités réelles ni dumps. Les rapports/captures sont à expurger selon le contexte.
+*Visualisation interactive rÃ©alisÃ©e en Python/NetworkX/PyVis Ã  partir des donnÃ©es BloodHound.py CE. Il ne s'agit pas de l'interface officielle BloodHound CE, ni d'une preuve de chemin d'attaque exploitable.*
 
-## Licence
+## DÃ©marche
 
-Voir `LICENSE.md`. Les binaires, scripts et règles tiers restent sous leurs licences respectives.
+- **1. Infrastructure** - installer Windows Server Core, AD DS et DNS.
+- **2. Organisation** - prÃ©parer les OU, utilisateurs, groupes et partages SMB.
+- **3. ContrÃ´les d'accÃ¨s** - tester les partages et les modifications de groupes avec des comptes fictifs.
+- **4. Cartographie** - collecter les objets AD avec Kerberos + LDAPS et gÃ©nÃ©rer un graphe local.
+- **5. DÃ©tection** - activer Sysmon, exporter les EVTX et rechercher des Ã©vÃ©nements avec Chainsaw et Hayabusa.
+- **6. Restitution** - confronter les rÃ©sultats aux journaux, noter les limites et formuler des recommandations.
+
+## Documents et scripts
+
+- [ProcÃ©dure complÃ¨te de reproduction](docs/procedure/PROCEDURE.md) - commandes, explications, dÃ©finitions et dÃ©pannage.
+- [Rapport technique final (Word)](docs/rapport/Rapport_final_Operation_Gryphon.docx) - rÃ©sultats et analyse.
+- [Architecture dÃ©taillÃ©e](docs/architecture/infrastructure.md) - rÃ©seau et composants.
+- [RÃ©sultats et limites](docs/resultats.md) - ce qui est validÃ©, ce qui ne l'est pas.
+- [Note de cadrage](docs/cadrage/note-cadrage.md) - contexte et organisation initiale.
+- [Scripts du laboratoire](lab/scripts/) - AD, partages, cartographie.
+- [Configuration Sysmon](detection/config/sysmon-gryphon.xml) et [rÃ¨gles Sigma](detection/sigma/).
+- [SynthÃ¨se des investigations](detection/README.md).
+
+## Limites du laboratoire
+
+- La collecte `DCOnly` ne fournit pas toutes les relations d'une collecte BloodHound complÃ¨te.
+- Le graphe Python visualise des relations recensÃ©es mais n'est **pas** une analyse de chemins d'attaque du moteur officiel BloodHound CE.
+- Aucun mouvement latÃ©ral effectif, accÃ¨s Domain Admin obtenu par exploitation, ni exfiltration n'a Ã©tÃ© dÃ©montrÃ©.
+- L'Ã©vÃ©nement Security 5145 a Ã©tÃ© vu lors d'un test initial mais n'a pas Ã©tÃ© retrouvÃ© dans la copie EVTX utilisÃ©e pour la recherche Chainsaw/Hayabusa finale.
+- Les paramÃ¨tres GPO ont Ã©tÃ© vÃ©rifiÃ©s dans AD ; leur application sur un poste Windows joint au domaine reste Ã  tester.
+
+## Cadre d'utilisation
+
+Projet acadÃ©mique rÃ©alisÃ© **uniquement dans un laboratoire autorisÃ©**. Les donnÃ©es et identitÃ©s sont fictives. Les fichiers EVTX bruts, ZIP de collecte AD, certificats, mots de passe et autres artefacts sensibles restent hors dÃ©pÃ´t.
+
+Voir la [notice de droits](LICENSE.md) et les [consignes de gestion des preuves](preuves/README.md).
