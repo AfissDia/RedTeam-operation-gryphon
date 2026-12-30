@@ -1,6 +1,14 @@
 # Opération Gryphon
 
-**Projet 6 - Mastère Cybersécurité, La Plateforme_**
+![Windows](https://img.shields.io/badge/Windows-Server-0078D4)
+![Active Directory](https://img.shields.io/badge/Active_Directory-AD_DS-blue)
+![GPO](https://img.shields.io/badge/GPO-Group_Policy-0067B8)
+![PowerShell](https://img.shields.io/badge/PowerShell-Automation-5391FE)
+![Sysmon](https://img.shields.io/badge/Sysmon-Monitoring-orange)
+![Chainsaw](https://img.shields.io/badge/Chainsaw-Investigation-red)
+![Hayabusa](https://img.shields.io/badge/Hayabusa-DFIR-purple)
+
+**Mastère Cybersécurité, La Plateforme_**
 
 **Environnement :** laboratoire fictif Meridian Bank (`meridian.test`)
 
